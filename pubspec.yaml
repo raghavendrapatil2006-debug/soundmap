@@ -1,0 +1,42 @@
+name: soundmap
+description: Spatial audio navigation for the visually impaired
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Layer 1 — Sensors
+  geolocator: ^12.0.0
+  flutter_compass: ^0.8.0
+
+  # Layer 2 — Navigation
+  http: ^1.2.0
+
+  # Layer 3 — Database
+  firebase_core: ^3.0.0
+  cloud_firestore: ^5.0.0
+
+  # Layer 4 — Spatial Audio
+  webview_flutter: ^4.7.0
+
+  # Layer 5 — Output
+  flutter_tts: ^4.0.2
+  audio_session: ^0.1.21
+  vibration: ^2.0.0
+  shared_preferences: ^2.3.0
+  camera: ^0.11.0
+  path_provider: ^2.1.0
+  #speech_to_text: ^6.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/spatial_audio.html

@@ -1,0 +1,2 @@
+D:/soundmap/android/app/.cxx/debug/3h3w5202/x86_64/CMakeFiles/edit_cache.dir
+D:/soundmap/android/app/.cxx/debug/3h3w5202/x86_64/CMakeFiles/rebuild_cache.dir

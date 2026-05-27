@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+<script>
+// Web Audio API context — lives for the entire navigation session
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+// Master gain node — used by setMasterGain() for TTS ducking
+const masterGain = ctx.createGain();
+masterGain.gain.value = 1.0;
+masterGain.connect(ctx.destination);
+
+// Hazard sound profiles (mirrors tone_profiles.dart)
+const PROFILES = {
+  open_drain:   { type: 'sine',     freq: 100,  pattern: [500, 500] },
+  construction: { type: 'sawtooth', freq: 550,  pattern: [120, 120, 120, 1500] },
+  vendor_cart:  { type: 'sine',     freq: 1050, pattern: [80, 3000] },
+  broken_path:  { type: 'noise',    freq: 0,    pattern: [200, 1500] },
+  unknown:      { type: 'sine',     freq: 440,  pattern: [300, 700] },
+};
+
+// Track last play time per hazard type to avoid overlapping repeats
+const lastPlayed = {};
+
+/**
+ * Called from Flutter via webViewController.runJavaScript()
+ *   playHazard("open_drain", -0.5, 0.64)
+ */
+function playHazard(hazardType, pan, gain) {
+  const profile = PROFILES[hazardType] || PROFILES['unknown'];
+  if (!profile || gain < 0.04) return;
+
+  // Throttle: don't replay the same hazard type more than once per second
+  const now = Date.now();
+  if (lastPlayed[hazardType] && now - lastPlayed[hazardType] < 1000) return;
+  lastPlayed[hazardType] = now;
+
+  // Resume context if browser suspended it (iOS requires user gesture first)
+  if (ctx.state === 'suspended') ctx.resume();
+
+  // Build node graph: source → gainNode → panner → masterGain → speakers
+  const panner   = new StereoPannerNode(ctx, { pan: pan });
+  const gainNode = ctx.createGain();
+  gainNode.gain.value = gain;
+
+  gainNode.connect(panner);
+  panner.connect(masterGain);
+
+  if (hazardType === 'broken_path') {
+    _playNoise(gainNode, profile.pattern);
+  } else {
+    _playTonePattern(profile, gainNode);
+  }
+}
+
+/** Plays an oscillator in the ON/OFF pattern defined in the profile */
+function _playTonePattern(profile, gainNode) {
+  let t = ctx.currentTime + 0.01; // tiny offset avoids click at start
+
+  profile.pattern.forEach((durationMs, index) => {
+    const durSec = durationMs / 1000;
+
+    if (index % 2 === 0) { // even index = ON
+      const osc = ctx.createOscillator();
+      osc.type = profile.type;
+      osc.frequency.value = profile.freq;
+
+      // Smooth envelope prevents clicking at start/end of each beep
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(1, t + 0.01);
+      env.gain.linearRampToValueAtTime(0, t + durSec - 0.01);
+
+      osc.connect(env).connect(gainNode);
+      osc.start(t);
+      osc.stop(t + durSec);
+    }
+
+    t += durSec;
+  });
+}
+
+/** Plays filtered white noise — sounds like gravel/rough ground */
+function _playNoise(gainNode, pattern) {
+  const durSec    = pattern[0] / 1000;
+  const bufSize   = Math.floor(ctx.sampleRate * durSec);
+  const buffer    = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data      = buffer.getChannelData(0);
+
+  // Fill with white noise
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+  // Low-pass filter at 600 Hz makes it feel like gravel, not static hiss
+  const lpf = ctx.createBiquadFilter();
+  lpf.type = 'lowpass';
+  lpf.frequency.value = 600;
+
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+
+  src.connect(lpf).connect(gainNode);
+  src.start(ctx.currentTime);
+}
+
+/**
+ * Called from Flutter's TtsService (Layer 5) to duck tones during speech.
+ *   setMasterGain(0.2)  → duck down while TTS speaks
+ *   setMasterGain(1.0)  → restore after TTS finishes
+ */
+function setMasterGain(value) {
+  // Smooth ramp — avoids a jarring click
+  masterGain.gain.linearRampToValueAtTime(value, ctx.currentTime + 0.1);
+}
+
+// Tell Flutter the page is ready to receive playHazard() calls
+window.FlutterBridge && FlutterBridge.postMessage('ready');
+</script>
+</body>
+</html>

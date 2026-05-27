@@ -1,0 +1,2 @@
+D:/soundmap/android/app/.cxx/debug/6y5y1m6m/armeabi-v7a/CMakeFiles/edit_cache.dir
+D:/soundmap/android/app/.cxx/debug/6y5y1m6m/armeabi-v7a/CMakeFiles/rebuild_cache.dir

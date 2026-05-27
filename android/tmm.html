@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dining Philosophers Problem</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; }
+    header { background: #333; color: #fff; padding: 15px; text-align: center; }
+    section { padding: 20px; margin: 10px; background: #fff; border-radius: 8px; }
+    h2 { color: #333; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Dining Philosophers Problem</h1>
+  <p>OS Synchronization Concept</p>
+</header>
+
+<section>
+  <h2>What is the Problem?</h2>
+  <p>Five philosophers sit around a table with five forks. Each philosopher needs two forks to eat. The challenge is sharing resources without conflict.</p>
+</section>
+
+<section>
+  <h2>States of Philosophers</h2>
+  <ul>
+    <li><b>Thinking:</b> Not using forks</li>
+    <li><b>Hungry:</b> Waiting for forks</li>
+    <li><b>Eating:</b> Using both forks</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Problems</h2>
+  <ul>
+    <li>Deadlock – Everyone waits forever</li>
+    <li>Starvation – Someone never eats</li>
+    <li>Contention – Competing for forks</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Solutions</h2>
+  <ul>
+    <li>Asymmetric method (different picking order)</li>
+    <li>Allow only 4 philosophers at a time</li>
+    <li>Pick both forks together</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Conclusion</h2>
+  <p>This problem helps understand resource sharing and deadlock in operating systems.</p>
+</section>
+
+</body>
+</html>

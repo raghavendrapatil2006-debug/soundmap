@@ -1,0 +1,2 @@
+C:/flutterprojects/soundmap/android/app/.cxx/debug/f1c3i3r1/x86_64/CMakeFiles/edit_cache.dir
+C:/flutterprojects/soundmap/android/app/.cxx/debug/f1c3i3r1/x86_64/CMakeFiles/rebuild_cache.dir
